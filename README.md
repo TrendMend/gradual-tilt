@@ -89,3 +89,9 @@ Tested on Home Assistant 2026.12.3 with simulated covers. Older versions back to
 ```
 python tests/test_planner.py
 ```
+
+## Credits
+
+The icon uses `blinds-horizontal` from
+[Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers,
+under the Apache 2.0 license.
