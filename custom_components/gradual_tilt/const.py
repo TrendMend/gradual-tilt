@@ -16,6 +16,11 @@ CONF_IF_INVALID = "if_invalid"
 IF_INVALID_STOP = "stop"
 IF_INVALID_ADJUST = "adjust"
 
+STATUS_IDLE = "idle"
+STATUS_RUNNING = "running"
+STATUS_MISSED = "missed_target"
+STATUSES = [STATUS_IDLE, STATUS_RUNNING, STATUS_MISSED]
+
 # Time allowed for a cover to settle before its position is checked.
 SETTLE_SECONDS = 30
 # A run interrupted by a restart is dropped if it ended longer ago than this.

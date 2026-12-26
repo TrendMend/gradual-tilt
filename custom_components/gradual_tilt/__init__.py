@@ -9,7 +9,7 @@ from homeassistant.helpers.start import async_at_started
 
 from .runner import Runner
 
-PLATFORMS = [Platform.BUTTON]
+PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -27,8 +27,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def _async_options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    runner = entry.runtime_data
+    if runner.own_change == dict(entry.options):
+        # A value set from the device page: it applies from the next run.
+        runner.own_change = None
+        return
     # A run planned with the old settings must not continue.
-    await entry.runtime_data.async_stop()
+    await runner.async_stop()
     await hass.config_entries.async_reload(entry.entry_id)
 
 

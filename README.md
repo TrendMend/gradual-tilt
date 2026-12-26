@@ -45,8 +45,24 @@ Go to **Settings → Devices & services → Add integration → Gradual Tilt**.
 
 3. Check the plan for each cover and submit.
 
-Each routine gets a **Run** and a **Stop** button. To change a routine, use
-**Configure**. This stops any run in progress.
+One routine is enough for basic use: set the target on its device page and press
+**Run**. Make more routines if you want one-press presets with different covers
+or timing.
+
+### What each routine gives you
+
+| Entity | What it does |
+|---|---|
+| Run, Stop | Start or cancel the routine |
+| Target value | Where the covers should end up |
+| Tolerance | How close counts as already there |
+| Step size, Wait between moves, Total time | The two you fill in; the calculated one has no control |
+| Status | Idle, running or missed target |
+| Finishes at | When the last move is due, while running |
+
+Changes to these values apply from the next run. To change the covers, what is
+calculated, retries or the start delay, use **Configure**, which stops any run
+in progress.
 
 ### Run it from an automation
 
@@ -60,6 +76,20 @@ automation:
       - action: button.press
         target:
           entity_id: button.morning_run  # for a routine named "Morning"
+```
+
+To choose the target in the automation, set it before pressing Run:
+
+```yaml
+    actions:
+      - action: number.set_value
+        target:
+          entity_id: number.morning_target_value
+        data:
+          value: 30
+      - action: button.press
+        target:
+          entity_id: button.morning_run
 ```
 
 ## Settings

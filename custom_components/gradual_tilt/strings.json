@@ -109,6 +109,36 @@
       "stop": {
         "name": "Stop"
       }
+    },
+    "number": {
+      "target_value": {
+        "name": "Target value"
+      },
+      "step_size": {
+        "name": "Step size"
+      },
+      "wait_seconds": {
+        "name": "Wait between moves"
+      },
+      "total_minutes": {
+        "name": "Total time"
+      },
+      "tolerance": {
+        "name": "Tolerance"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "idle": "Idle",
+          "running": "Running",
+          "missed_target": "Missed target"
+        }
+      },
+      "finishes_at": {
+        "name": "Finishes at"
+      }
     }
   }
 }

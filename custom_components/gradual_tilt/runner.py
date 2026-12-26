@@ -5,11 +5,12 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections.abc import Callable
 from typing import Any
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 
@@ -28,6 +29,9 @@ from .const import (
     IF_INVALID_STOP,
     RESUME_GRACE_SECONDS,
     SETTLE_SECONDS,
+    STATUS_IDLE,
+    STATUS_MISSED,
+    STATUS_RUNNING,
 )
 from .planner import Plan, allowed_slack, first_due_move, make_plan, position
 
@@ -67,6 +71,21 @@ class Runner:
         self.entry = entry
         self.store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self._task: asyncio.Task | None = None
+        self.own_change: dict[str, Any] | None = None
+        self.status = STATUS_IDLE
+        self.finishes_at: float | None = None
+        self._listeners: list[Callable[[], None]] = []
+
+    @callback
+    def add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+        return lambda: self._listeners.remove(listener)
+
+    def _set_status(self, status: str, finishes_at: float | None = None) -> None:
+        self.status = status
+        self.finishes_at = finishes_at
+        for listener in list(self._listeners):
+            listener()
 
     def notify(self, message: str) -> None:
         persistent_notification.async_create(
@@ -94,6 +113,11 @@ class Runner:
         run = {
             "started": time.time() + float(options[CONF_DELAY]),
             "target": int(options[CONF_TARGET]),
+            "slack": allowed_slack(
+                int(options[CONF_TOLERANCE]),
+                options[CONF_CALC],
+                int(options.get(CONF_STEP, 0)),
+            ),
             "covers": {
                 cover: {"start": start, "moves": p.moves, "interval": p.interval}
                 for cover, (start, p) in covers.items()
@@ -129,8 +153,13 @@ class Runner:
             await asyncio.wait([self._task])
         self._task = None
         await self.store.async_remove()
+        self._set_status(STATUS_IDLE)
 
     def _launch(self, run: dict[str, Any]) -> None:
+        longest = max(
+            (c["moves"] - 1) * c["interval"] for c in run["covers"].values()
+        )
+        self._set_status(STATUS_RUNNING, run["started"] + longest)
         # Cancelled automatically on unload, which keeps the saved run for resume.
         self._task = self.entry.async_create_background_task(
             self.hass, self._async_run(run), f"{DOMAIN}_{self.entry.entry_id}"
@@ -139,7 +168,7 @@ class Runner:
     async def _async_run(self, run: dict[str, Any]) -> None:
         results = await asyncio.gather(
             *(
-                self._async_run_cover(cover, data, run["started"], run["target"])
+                self._async_run_cover(cover, data, run)
                 for cover, data in run["covers"].items()
             )
         )
@@ -147,10 +176,12 @@ class Runner:
         if failed:
             self.notify("Did not reach the target: " + "; ".join(failed))
         await self.store.async_remove()
+        self._set_status(STATUS_MISSED if failed else STATUS_IDLE)
 
     async def _async_run_cover(
-        self, cover: str, data: dict[str, Any], started: float, target: int
+        self, cover: str, data: dict[str, Any], run: dict[str, Any]
     ) -> str | None:
+        started, target = run["started"], run["target"]
         plan = Plan(data["moves"], data["interval"])
         start = data["start"]
         await asyncio.sleep(max(0, started - time.time()))
@@ -164,11 +195,8 @@ class Runner:
                 await self._async_send(cover, goal)
                 previous = goal
 
-        slack = allowed_slack(
-            int(self.entry.options[CONF_TOLERANCE]),
-            self.entry.options[CONF_CALC],
-            int(self.entry.options.get(CONF_STEP, 0)),
-        )
+        # Saved with the run, so a change made meanwhile waits for the next one.
+        slack = run.get("slack", int(self.entry.options[CONF_TOLERANCE]))
         retries = int(self.entry.options[CONF_RETRIES])
         for attempt in range(retries + 1):
             await asyncio.sleep(SETTLE_SECONDS)
