@@ -8,17 +8,22 @@ the SwitchBot Blind Tilt.
 
 ## Install
 
-### With HACS (recommended)
+### From the Marketplace (recommended)
 
-You need [HACS](https://hacs.xyz) installed first.
+Needs Home Assistant 2026.11 or newer, where the Marketplace is built in. You
+need an administrator account and a GitHub account.
 
-[![Add repository to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=TrendMend&repository=gradual-tilt&category=integration)
+**[Add Gradual Tilt to your Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=TrendMend&repository=gradual-tilt&category=integration)**
 
-1. Click the button above, or in HACS open the menu, choose **Custom
-   repositories**, and add `https://github.com/TrendMend/gradual-tilt` as an
-   **Integration**.
-2. Download **Gradual Tilt**.
-3. Restart Home Assistant.
+Or add it yourself:
+
+1. Go to **Settings → Marketplace**.
+2. Select **Add from link**.
+3. Enter `https://github.com/TrendMend/gradual-tilt` and select **Add**.
+4. Open **Gradual Tilt** and install it.
+5. Restart Home Assistant.
+
+The Marketplace may first ask you to connect GitHub and accept a warning.
 
 ### By hand
 
