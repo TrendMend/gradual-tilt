@@ -1,0 +1,112 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Covers and target",
+        "data": {
+          "name": "Name",
+          "covers": "Covers",
+          "target_value": "Target value",
+          "tolerance": "Tolerance",
+          "calculate": "What should be calculated?"
+        },
+        "data_description": {
+          "target_value": "Tilt position. For SwitchBot Blind Tilt, 50 is open.",
+          "tolerance": "Covers this close to the target are left alone."
+        }
+      },
+      "values": {
+        "title": "Timing",
+        "data": {
+          "step_size": "Step size",
+          "wait_seconds": "Wait between moves",
+          "total_minutes": "Total time",
+          "first_move_delay": "Delay before the first move",
+          "retries": "Retries if a cover misses the target",
+          "if_invalid": "If the settings do not fit at run time"
+        }
+      },
+      "confirm": {
+        "title": "Check the plan",
+        "description": "Based on where the covers are now:\n\n{plan}\n\nSubmit to save."
+      }
+    },
+    "error": {
+      "no_covers": "Choose at least one cover.",
+      "step_range": "Step size must be from 1 to 100.",
+      "wait_range": "Wait must be from 1 second to 24 hours.",
+      "total_range": "Total time must be above 0 and at most 24 hours.",
+      "over_a_day": "A full-range move would take over 24 hours. Shorten the wait or enlarge the step.",
+      "too_many_moves": "Too many moves for this time. Allow at least 1 second between moves.",
+      "wait_over_total": "The wait is longer than the total time.",
+      "wait_too_short": "This needs more than 100 moves. Lengthen the wait or shorten the total time."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Covers and target",
+        "data": {
+          "covers": "Covers",
+          "target_value": "Target value",
+          "tolerance": "Tolerance",
+          "calculate": "What should be calculated?"
+        },
+        "data_description": {
+          "target_value": "Tilt position. For SwitchBot Blind Tilt, 50 is open.",
+          "tolerance": "Covers this close to the target are left alone."
+        }
+      },
+      "values": {
+        "title": "Timing",
+        "data": {
+          "step_size": "Step size",
+          "wait_seconds": "Wait between moves",
+          "total_minutes": "Total time",
+          "first_move_delay": "Delay before the first move",
+          "retries": "Retries if a cover misses the target",
+          "if_invalid": "If the settings do not fit at run time"
+        }
+      },
+      "confirm": {
+        "title": "Check the plan",
+        "description": "Based on where the covers are now:\n\n{plan}\n\nSubmit to save."
+      }
+    },
+    "error": {
+      "no_covers": "Choose at least one cover.",
+      "step_range": "Step size must be from 1 to 100.",
+      "wait_range": "Wait must be from 1 second to 24 hours.",
+      "total_range": "Total time must be above 0 and at most 24 hours.",
+      "over_a_day": "A full-range move would take over 24 hours. Shorten the wait or enlarge the step.",
+      "too_many_moves": "Too many moves for this time. Allow at least 1 second between moves.",
+      "wait_over_total": "The wait is longer than the total time.",
+      "wait_too_short": "This needs more than 100 moves. Lengthen the wait or shorten the total time."
+    }
+  },
+  "selector": {
+    "calculate": {
+      "options": {
+        "wait": "Wait (I give total time and step size)",
+        "step": "Step size (I give total time and wait)",
+        "total": "Total time (I give step size and wait)"
+      }
+    },
+    "if_invalid": {
+      "options": {
+        "stop": "Stop and tell me",
+        "adjust": "Adjust and carry on"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "run": {
+        "name": "Run"
+      },
+      "stop": {
+        "name": "Stop"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "domain": "gradual_tilt",
+  "name": "Gradual Tilt",
+  "codeowners": [
+    "@TrendMend"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/TrendMend/gradual-tilt",
+  "integration_type": "helper",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/TrendMend/gradual-tilt/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

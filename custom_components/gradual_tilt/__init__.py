@@ -1,0 +1,40 @@
+"""Gradual Tilt: move cover tilt to a target in timed steps."""
+
+from __future__ import annotations
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.start import async_at_started
+
+from .runner import Runner
+
+PLATFORMS = [Platform.BUTTON]
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    runner = Runner(hass, entry)
+    entry.runtime_data = runner
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_options_changed))
+
+    async def _resume(_hass: HomeAssistant) -> None:
+        await runner.async_resume()
+
+    # Wait until Home Assistant has started so the covers exist.
+    entry.async_on_unload(async_at_started(hass, _resume))
+    return True
+
+
+async def _async_options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    # A run planned with the old settings must not continue.
+    await entry.runtime_data.async_stop()
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await Runner(hass, entry).store.async_remove()
