@@ -13,7 +13,7 @@ the SwitchBot Blind Tilt.
 Needs Home Assistant 2026.11 or newer, where the Marketplace is built in. You
 need an administrator account and a GitHub account.
 
-**[Add Gradual Tilt to your Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=TrendMend&repository=gradual-tilt&category=integration)**
+[![Open your Home Assistant instance and add Gradual Tilt from the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TrendMend&repository=gradual-tilt&category=integration)
 
 Or add it yourself:
 
@@ -32,9 +32,7 @@ folder and restart Home Assistant.
 
 ## Set up a routine
 
-[![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=gradual_tilt)
-
-Or go to **Settings → Devices & services → Add integration → Gradual Tilt**.
+Go to **Settings → Devices & services → Add integration → Gradual Tilt**.
 
 1. Name the routine, pick one or more covers, and set the target.
 2. Choose what should be calculated, then fill in the other two values.
