@@ -13,7 +13,8 @@
         "data_description": {
           "target_value": "Tilt position. For SwitchBot Blind Tilt, 50 is open.",
           "tolerance": "Covers this close to the target are left alone."
-        }
+        },
+        "description": "Choose the covers to move, where they should end up, and what to have calculated."
       },
       "values": {
         "title": "Timing",
@@ -55,7 +56,8 @@
         "data_description": {
           "target_value": "Tilt position. For SwitchBot Blind Tilt, 50 is open.",
           "tolerance": "Covers this close to the target are left alone."
-        }
+        },
+        "description": "Change the covers, the target, or what is calculated."
       },
       "values": {
         "title": "Timing",
