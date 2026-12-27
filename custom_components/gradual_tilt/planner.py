@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, time, timedelta
 from math import ceil, floor
 
 CALC_TOTAL = "total"  # given step and wait
@@ -11,6 +12,8 @@ CALC_STEP = "step"  # given total and wait
 
 MAX_RUN_SECONDS = 86400
 FULL_RANGE = 100
+# How late a schedule may still fire, for the case where nothing has to move first.
+LATE_SECONDS = 60
 
 
 @dataclass(frozen=True)
@@ -96,3 +99,11 @@ def first_due_move(elapsed: float, plan: Plan) -> int:
     if plan.interval <= 0:
         return 1
     return max(1, min(plan.moves, int(elapsed // plan.interval) + 1))
+
+
+def next_due(now: datetime, at: time) -> datetime:
+    """The next time a schedule should be reached, in the zone of now."""
+    due = datetime.combine(now.date(), at, tzinfo=now.tzinfo)
+    if due.timestamp() < now.timestamp() - LATE_SECONDS:
+        due = datetime.combine(now.date() + timedelta(days=1), at, tzinfo=now.tzinfo)
+    return due

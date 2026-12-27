@@ -6,7 +6,6 @@ from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
@@ -16,9 +15,12 @@ from .const import (
     CONF_TOLERANCE,
     CONF_TOTAL,
     CONF_WAIT,
-    DOMAIN,
+    SCHEDULES,
+    schedule_key,
 )
+from .entity import SettingEntity
 from .planner import CALC_STEP, CALC_TOTAL, CALC_WAIT, check_settings
+from .schedule import schedule_value
 
 # key: (min, max, step, unit, the calculation that works it out for you)
 NUMBERS = {
@@ -46,28 +48,18 @@ async def async_setup_entry(
         for key, spec in NUMBERS.items()
         if spec[4] != calc
     )
+    async_add_entities(ScheduleTarget(entry, slot) for slot in SCHEDULES)
 
 
-class RoutineNumber(NumberEntity):
-    _attr_has_entity_name = True
-    _attr_should_poll = False
-
+class RoutineNumber(SettingEntity, NumberEntity):
     def __init__(self, entry: ConfigEntry, key: str) -> None:
         low, high, step, unit, _ = NUMBERS[key]
-        self._entry = entry
-        self._key = key
-        self._attr_translation_key = key
-        self._attr_unique_id = f"{entry.entry_id}_{key}"
+        super().__init__(entry, key)
         self._attr_native_min_value = low
         self._attr_native_max_value = high
         self._attr_native_step = step
         self._attr_native_unit_of_measurement = unit
         self._attr_mode = NumberMode.SLIDER if key == CONF_TARGET else NumberMode.BOX
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-            entry_type=DeviceEntryType.SERVICE,
-        )
 
     @property
     def native_value(self) -> float:
@@ -83,8 +75,24 @@ class RoutineNumber(NumberEntity):
         )
         if errors:
             raise ServiceValidationError(ERRORS.get(next(iter(errors.values())), "Invalid value"))
-        if options != dict(self._entry.options):
-            # Tells the update listener not to reload or stop a run for this.
-            self._entry.runtime_data.own_change = options
-            self.hass.config_entries.async_update_entry(self._entry, options=options)
-        self.async_write_ha_state()
+        self._save(value)
+
+
+class ScheduleTarget(SettingEntity, NumberEntity):
+    """Where the covers should be at the scheduled time."""
+
+    _attr_native_min_value = 0
+    _attr_native_max_value = 100
+    _attr_native_step = 1
+    _attr_mode = NumberMode.SLIDER
+
+    def __init__(self, entry: ConfigEntry, slot: str) -> None:
+        super().__init__(entry, schedule_key(slot, "target"))
+        self._slot = slot
+
+    @property
+    def native_value(self) -> float:
+        return schedule_value(self._entry, self._slot, "target")
+
+    async def async_set_native_value(self, value: float) -> None:
+        self._save(value)

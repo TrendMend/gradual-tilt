@@ -13,6 +13,18 @@ CONF_DELAY = "first_move_delay"
 CONF_RETRIES = "retries"
 CONF_IF_INVALID = "if_invalid"
 
+# The optional schedules. Each has its own on/off, time and target.
+SCHEDULES = ("open", "close")
+SCHEDULE_DEFAULTS = {
+    "open": {"enabled": False, "time": "07:00:00", "target": 50},
+    "close": {"enabled": False, "time": "21:00:00", "target": 0},
+}
+
+
+def schedule_key(slot: str, what: str) -> str:
+    return f"{slot}_{what}"
+
+
 IF_INVALID_STOP = "stop"
 IF_INVALID_ADJUST = "adjust"
 

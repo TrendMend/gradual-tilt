@@ -95,8 +95,11 @@ class Runner:
             notification_id=f"{DOMAIN}_{self.entry.entry_id}",
         )
 
-    async def async_start(self) -> None:
+    async def async_start(self, target: int | None = None) -> None:
+        """Run towards the routine's target, or the one a schedule gives."""
         options = dict(self.entry.options)
+        if target is not None:
+            options[CONF_TARGET] = target
         covers = plan_covers(self.hass, options)
 
         missing = [c for c, (start, _) in covers.items() if start is None]

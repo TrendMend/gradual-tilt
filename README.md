@@ -34,6 +34,8 @@ folder and restart Home Assistant.
 
 Go to **Settings → Devices & services → Add integration → Gradual Tilt**.
 
+It appears there only after you have installed it and restarted Home Assistant.
+
 1. Name the routine, pick one or more covers, and set the target.
 2. Choose what should be calculated, then fill in the other two values.
 
@@ -59,12 +61,30 @@ or timing.
 | Step size, Wait between moves, Total time | The two you fill in; the calculated one has no control |
 | Status | Idle, running or missed target |
 | Finishes at | When the last move is due, while running |
+| Open schedule, Open schedule time, Open schedule value | Optional daily opening, off until you turn it on |
+| Close schedule, Close schedule time, Close schedule value | Optional daily closing, off until you turn it on |
 
 Changes to these values apply from the next run. To change the covers, what is
 calculated, retries or the start delay, use **Configure**, which stops any run
 in progress.
 
-### Run it from an automation
+### Daily schedule (optional)
+
+If you do not want to write an automation, set a time on the routine's device
+page: **Open schedule time** and **Open schedule value**, then turn on **Open schedule**. The close
+schedule works the same way. Leave both off to run the routine only yourself.
+
+The time is when the blinds should arrive. The routine starts early enough to
+send its last move then, so a 30 minute routine set to open at 07:00 starts at
+06:30. In detail:
+
+- It runs every day. For certain days only, use an automation instead.
+- If there is less than the full run time left when you turn a schedule on, it
+  starts at once and finishes late.
+- If Home Assistant is off from before the start until after the set time, that
+  day is skipped.
+- A scheduled run replaces a run in progress. **Stop** cancels it for that day.
+
 
 ```yaml
 automation:

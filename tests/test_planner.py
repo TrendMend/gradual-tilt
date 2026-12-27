@@ -3,6 +3,7 @@
 import pathlib
 import sys
 import unittest
+from datetime import datetime, time
 
 sys.path.insert(
     0, str(pathlib.Path(__file__).parents[1] / "custom_components" / "gradual_tilt")
@@ -18,6 +19,7 @@ from planner import (  # noqa: E402
     check_settings,
     first_due_move,
     make_plan,
+    next_due,
     position,
 )
 
@@ -73,6 +75,13 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual(first_due_move(0, plan), 1)
         self.assertEqual(first_due_move(1300, plan), 3)
         self.assertEqual(first_due_move(99999, plan), 4)
+
+    def test_next_due(self):
+        now = datetime(2026, 12, 26, 7, 0, 30)
+        # Just passed still counts as today; longer ago means tomorrow.
+        self.assertEqual(next_due(now, time(7)), datetime(2026, 12, 26, 7))
+        self.assertEqual(next_due(now, time(6)), datetime(2026, 12, 27, 6))
+        self.assertEqual(next_due(now, time(21)), datetime(2026, 12, 26, 21))
 
 
 if __name__ == "__main__":

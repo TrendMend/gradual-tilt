@@ -125,6 +125,12 @@
       },
       "tolerance": {
         "name": "Tolerance"
+      },
+      "open_target": {
+        "name": "Open schedule value"
+      },
+      "close_target": {
+        "name": "Close schedule value"
       }
     },
     "sensor": {
@@ -138,6 +144,22 @@
       },
       "finishes_at": {
         "name": "Finishes at"
+      }
+    },
+    "switch": {
+      "open_enabled": {
+        "name": "Open schedule"
+      },
+      "close_enabled": {
+        "name": "Close schedule"
+      }
+    },
+    "time": {
+      "open_time": {
+        "name": "Open schedule time"
+      },
+      "close_time": {
+        "name": "Close schedule time"
       }
     }
   }
